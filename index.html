@@ -1,0 +1,1862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Data Science for Decision Making | SciPy Hypothesis Testing Live Lab</title>
+  <script src="https://cdn.jsdelivr.net/pyodide/v0.29.3/full/pyodide.js"></script>
+  <style>
+    :root {
+      --bg: #f4efe5;
+      --panel: rgba(255, 255, 255, 0.82);
+      --panel-strong: rgba(255, 255, 255, 0.94);
+      --ink: #14222b;
+      --muted: #5f6f77;
+      --line: rgba(20, 34, 43, 0.12);
+      --teal: #0f766e;
+      --teal-dark: #0a4f4b;
+      --orange: #d97706;
+      --orange-soft: rgba(217, 119, 6, 0.12);
+      --blue: #2563eb;
+      --green: #15803d;
+      --red: #c2410c;
+      --cream: #fbf9f4;
+      --shadow: 0 20px 46px rgba(20, 34, 43, 0.1);
+      --radius-xl: 28px;
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      font-family: "Avenir Next", "Segoe UI", "Trebuchet MS", sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(15, 118, 110, 0.13), transparent 28%),
+        radial-gradient(circle at top right, rgba(217, 119, 6, 0.14), transparent 26%),
+        linear-gradient(180deg, #faf7f1 0%, var(--bg) 100%);
+      min-height: 100vh;
+    }
+
+    h1, h2, h3 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      letter-spacing: -0.03em;
+    }
+
+    p {
+      margin: 0;
+      line-height: 1.58;
+    }
+
+    button, select {
+      font: inherit;
+    }
+
+    .page {
+      width: min(1320px, calc(100vw - 28px));
+      margin: 18px auto 34px;
+      display: grid;
+      gap: 20px;
+      overflow-x: clip;
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      border-radius: var(--radius-xl);
+      background:
+        linear-gradient(135deg, rgba(15, 118, 110, 0.98), rgba(17, 34, 43, 0.96)),
+        linear-gradient(135deg, #0f766e, #14222b);
+      color: #ecfbf7;
+      box-shadow: var(--shadow);
+      padding: 34px 32px 28px;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: auto -70px -110px auto;
+      width: 320px;
+      height: 320px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,0.22), transparent 62%);
+      pointer-events: none;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(300px, 0.78fr);
+      gap: 24px;
+      align-items: end;
+    }
+
+    .hero-grid > *,
+    .controls > *,
+    .lab-grid > *,
+    .story-stack,
+    .sticky,
+    .plot-card,
+    .plot-frame,
+    .code-card,
+    .sample-card,
+    .summary-card,
+    .story-card,
+    .step-card {
+      min-width: 0;
+    }
+
+    .hero-copy {
+      display: grid;
+      gap: 18px;
+      min-width: 0;
+    }
+
+    .brand-card {
+      width: fit-content;
+      max-width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 12px 16px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(10px);
+    }
+
+    .logo-shell {
+      width: 78px;
+      height: 78px;
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      padding: 10px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.98);
+      box-shadow: 0 14px 24px rgba(6, 22, 30, 0.22);
+    }
+
+    .logo-shell img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .brand-meta {
+      min-width: 0;
+      display: grid;
+      gap: 3px;
+    }
+
+    .institution-name {
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: rgba(236, 251, 247, 0.78);
+    }
+
+    .course-name {
+      font-size: 1.14rem;
+      font-weight: 800;
+      color: white;
+    }
+
+    .instructor-name {
+      color: rgba(236, 251, 247, 0.86);
+      font-size: 0.96rem;
+      font-weight: 600;
+    }
+
+    .eyebrow {
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-size: 0.82rem;
+      font-weight: 800;
+      opacity: 0.8;
+      margin-bottom: 10px;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.1rem, 5vw, 4.1rem);
+      line-height: 0.96;
+      margin-bottom: 14px;
+    }
+
+    .hero p {
+      color: rgba(236, 251, 247, 0.88);
+      max-width: 64ch;
+    }
+
+    .hero-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .tag {
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 0.84rem;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .status-card {
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      padding: 20px;
+      display: grid;
+      gap: 12px;
+      backdrop-filter: blur(10px);
+    }
+
+    .status-card h2 {
+      font-size: 1.18rem;
+      color: white;
+    }
+
+    .status-banner {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      width: fit-content;
+      border-radius: 999px;
+      padding: 8px 12px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #facc15;
+      box-shadow: 0 0 0 5px rgba(250, 204, 21, 0.18);
+    }
+
+    .status-dot.ready {
+      background: #22c55e;
+      box-shadow: 0 0 0 5px rgba(34, 197, 94, 0.16);
+    }
+
+    .status-dot.error {
+      background: #ef4444;
+      box-shadow: 0 0 0 5px rgba(239, 68, 68, 0.16);
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid rgba(255, 255, 255, 0.74);
+      backdrop-filter: blur(10px);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 20px;
+    }
+
+    .control-card,
+    .run-card,
+    .summary-card,
+    .story-card,
+    .step-card,
+    .plot-card,
+    .code-card,
+    .sample-card {
+      padding: 22px;
+    }
+
+    .section-label {
+      color: var(--teal);
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      font-size: 0.76rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .control-card h2,
+    .run-card h2,
+    .summary-card h2,
+    .story-card h2,
+    .plot-card h2,
+    .code-card h2,
+    .sample-card h2 {
+      font-size: 1.55rem;
+      color: #11252e;
+      margin-bottom: 6px;
+    }
+
+    .control-card p,
+    .run-card p,
+    .summary-card p,
+    .story-card p,
+    .plot-card p,
+    .code-card p,
+    .sample-card p {
+      color: var(--muted);
+    }
+
+    .test-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .test-option {
+      border-radius: 18px;
+      border: 1px solid rgba(15, 118, 110, 0.14);
+      background: rgba(255, 255, 255, 0.92);
+      padding: 16px;
+      display: grid;
+      gap: 10px;
+      cursor: pointer;
+      text-align: left;
+      transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease, background 160ms ease;
+      min-height: 176px;
+    }
+
+    .test-option:hover,
+    .test-option:focus-visible {
+      transform: translateY(-3px);
+      box-shadow: 0 16px 26px rgba(15, 118, 110, 0.12);
+      border-color: rgba(15, 118, 110, 0.34);
+      outline: none;
+    }
+
+    .test-option.active {
+      background: linear-gradient(180deg, rgba(15, 118, 110, 0.08), rgba(255, 255, 255, 0.92));
+      border-color: rgba(15, 118, 110, 0.54);
+    }
+
+    .test-category {
+      display: inline-flex;
+      width: fit-content;
+      border-radius: 999px;
+      padding: 6px 10px;
+      background: rgba(37, 99, 235, 0.08);
+      color: var(--blue);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 800;
+    }
+
+    .test-title {
+      font-weight: 800;
+      color: #11252e;
+      font-size: 1rem;
+    }
+
+    .test-option p {
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+
+    .run-card {
+      display: grid;
+      gap: 16px;
+      align-content: start;
+    }
+
+    .control-stack {
+      display: grid;
+      gap: 14px;
+    }
+
+    .control-box {
+      background: rgba(255, 255, 255, 0.94);
+      border-radius: 16px;
+      padding: 14px;
+      border: 1px solid rgba(20, 34, 43, 0.08);
+      display: grid;
+      gap: 10px;
+    }
+
+    .control-box h3 {
+      font-size: 1rem;
+      font-family: "Avenir Next", "Segoe UI", sans-serif;
+      color: #11252e;
+    }
+
+    .segmented {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .segmented button {
+      border: 1px solid var(--line);
+      background: var(--cream);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 9px 14px;
+      cursor: pointer;
+      transition: background 160ms ease, color 160ms ease, border-color 160ms ease;
+    }
+
+    .segmented button.active {
+      background: var(--teal);
+      color: white;
+      border-color: var(--teal);
+    }
+
+    .segmented button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .run-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .action-btn {
+      appearance: none;
+      border: none;
+      border-radius: 16px;
+      padding: 13px 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 160ms ease, box-shadow 160ms ease, opacity 160ms ease;
+    }
+
+    .action-btn:hover:not(:disabled),
+    .action-btn:focus-visible:not(:disabled) {
+      transform: translateY(-2px);
+      outline: none;
+    }
+
+    .action-btn:disabled {
+      opacity: 0.55;
+      cursor: wait;
+    }
+
+    .primary-btn {
+      background: linear-gradient(135deg, var(--teal), var(--teal-dark));
+      color: white;
+      box-shadow: 0 14px 24px rgba(15, 118, 110, 0.18);
+    }
+
+    .secondary-btn {
+      background: rgba(20, 34, 43, 0.06);
+      color: #11252e;
+      border: 1px solid rgba(20, 34, 43, 0.08);
+    }
+
+    .seed-chip {
+      width: fit-content;
+      border-radius: 999px;
+      padding: 8px 12px;
+      background: rgba(217, 119, 6, 0.08);
+      color: #8b520e;
+      font-weight: 700;
+    }
+
+    .lab-grid {
+      display: grid;
+      grid-template-columns: 0.82fr 1.18fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .sticky {
+      position: sticky;
+      top: 16px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .summary-top {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .metric {
+      background: var(--panel-strong);
+      border: 1px solid rgba(20, 34, 43, 0.08);
+      border-radius: 16px;
+      padding: 14px;
+      display: grid;
+      gap: 6px;
+    }
+
+    .metric span {
+      font-size: 0.76rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 800;
+    }
+
+    .metric strong {
+      color: #10252e;
+      font-size: 1rem;
+    }
+
+    .decision-box {
+      border-radius: 18px;
+      padding: 16px;
+      background: linear-gradient(135deg, rgba(15, 118, 110, 0.11), rgba(255,255,255,0.5));
+      border: 1px solid rgba(15, 118, 110, 0.16);
+      display: grid;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .decision-box strong {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--teal);
+    }
+
+    .detail-card {
+      background: var(--panel-strong);
+      border-radius: 16px;
+      border: 1px solid rgba(20, 34, 43, 0.08);
+      padding: 15px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .detail-card h3 {
+      font-size: 1rem;
+      font-family: "Avenir Next", "Segoe UI", sans-serif;
+      color: #11252e;
+    }
+
+    .story-stack,
+    .step-stack {
+      display: grid;
+      gap: 16px;
+    }
+
+    .story-card {
+      display: grid;
+      gap: 16px;
+    }
+
+    .story-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .story-panel {
+      border-radius: 18px;
+      padding: 16px;
+      background: var(--panel-strong);
+      border: 1px solid rgba(20, 34, 43, 0.08);
+      display: grid;
+      gap: 8px;
+    }
+
+    .story-panel h3 {
+      font-size: 1rem;
+      font-family: "Avenir Next", "Segoe UI", sans-serif;
+      color: #11252e;
+    }
+
+    .plot-card,
+    .code-card,
+    .sample-card {
+      display: grid;
+      gap: 16px;
+    }
+
+    .plot-frame {
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid rgba(20, 34, 43, 0.08);
+      background: linear-gradient(180deg, rgba(255,255,255,0.94), rgba(245,248,250,0.94));
+      padding: 16px;
+      max-width: 100%;
+    }
+
+    svg {
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      display: block;
+      overflow: hidden;
+    }
+
+    .sample-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .sample-box {
+      border-radius: 16px;
+      border: 1px solid rgba(20, 34, 43, 0.08);
+      background: var(--panel-strong);
+      padding: 14px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .sample-box h3 {
+      font-size: 1rem;
+      font-family: "Avenir Next", "Segoe UI", sans-serif;
+      color: #11252e;
+    }
+
+    .sample-values {
+      font-family: "SFMono-Regular", "Consolas", "Menlo", monospace;
+      font-size: 0.86rem;
+      line-height: 1.5;
+      color: #31424b;
+      background: rgba(20, 34, 43, 0.04);
+      border-radius: 12px;
+      padding: 10px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .code-block {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid rgba(15, 118, 110, 0.2);
+      background: #102127;
+      color: #e5fbf6;
+    }
+
+    .code-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      background: rgba(255,255,255,0.03);
+      color: rgba(229, 251, 246, 0.74);
+      font-size: 0.82rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    pre {
+      margin: 0;
+      padding: 18px 18px 20px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      font-family: "SFMono-Regular", "Consolas", "Menlo", monospace;
+      line-height: 1.58;
+      font-size: 0.92rem;
+      max-width: 100%;
+    }
+
+    .status-card p,
+    .detail-card p,
+    .story-panel p,
+    .sample-box p,
+    .note,
+    .sample-values {
+      overflow-wrap: anywhere;
+    }
+
+    code .kw { color: #5eead4; }
+    code .fn { color: #fbbf24; }
+    code .num { color: #fca5a5; }
+    code .str { color: #93c5fd; }
+    code .cm { color: #9ca3af; }
+
+    .step-card {
+      display: grid;
+      gap: 16px;
+    }
+
+    .step-title {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .step-num {
+      flex: 0 0 auto;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: white;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--teal), var(--teal-dark));
+      box-shadow: 0 10px 18px rgba(15, 118, 110, 0.18);
+    }
+
+    .step-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill {
+      border-radius: 999px;
+      padding: 7px 10px;
+      background: rgba(15, 118, 110, 0.08);
+      color: var(--teal-dark);
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .note {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 4px;
+    }
+
+    @media (max-width: 1120px) {
+      .hero-grid,
+      .controls,
+      .lab-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .sticky {
+        position: static;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .page {
+        width: min(100vw - 16px, 100%);
+        margin: 10px auto 20px;
+      }
+
+      .hero {
+        padding: 24px 18px 20px;
+      }
+
+      .brand-card {
+        width: 100%;
+        align-items: flex-start;
+      }
+
+      .logo-shell {
+        width: 64px;
+        height: 64px;
+      }
+
+      .control-card,
+      .run-card,
+      .summary-card,
+      .story-card,
+      .plot-card,
+      .sample-card,
+      .code-card,
+      .step-card {
+        padding: 18px;
+      }
+
+      .metric-grid,
+      .story-grid,
+      .step-grid,
+      .sample-summary-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <section class="hero">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <div class="brand-card">
+            <div class="logo-shell">
+              <img src="iitgn_logo.png" alt="Indian Institute of Technology Gandhinagar logo">
+            </div>
+            <div class="brand-meta">
+              <div class="institution-name">Indian Institute of Technology Gandhinagar</div>
+              <div class="course-name">Data Science for Decision Making</div>
+              <div class="instructor-name">Instructor: Prof. Udit Bhatia</div>
+            </div>
+          </div>
+          <div class="eyebrow">Course live lab</div>
+          <h1>SciPy Hypothesis Testing Live Lab</h1>
+          <p>
+            This teaching page is built for Data Science for Decision Making. It generates fresh samples, runs real SciPy in the browser, and rewrites the inference, code, and story every time you press the button.
+          </p>
+          <div class="hero-tags">
+            <span class="tag">Generate sample</span>
+            <span class="tag">Run SciPy live</span>
+            <span class="tag">See the code</span>
+            <span class="tag">Read the story</span>
+          </div>
+        </div>
+        <div class="status-card">
+          <h2>Python engine status</h2>
+          <div class="status-banner">
+            <span class="status-dot" id="statusDot"></span>
+            <span id="statusText">Loading Pyodide and SciPy...</span>
+          </div>
+          <p id="statusDetail">
+            First load can take a while because SciPy is a large package. After that, each sample run is immediate.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="controls">
+      <div class="control-card card">
+        <div class="section-label">Choose the test</div>
+        <h2>Multiple pathways, one live workflow</h2>
+        <p>The buttons below switch the sampling story, the SciPy function, the assumptions, the plot, and the final inference.</p>
+        <div class="test-grid" id="testGrid"></div>
+      </div>
+
+      <div class="run-card card">
+        <div class="section-label">Run the lab</div>
+        <h2>Generate. Analyze. Explain.</h2>
+        <p>
+          `Generate new sample` changes the data but keeps the same underlying scenario. `Run SciPy on current sample` keeps the sample fixed and re-evaluates the inference under the current settings.
+        </p>
+
+        <div class="control-stack">
+          <div class="control-box">
+            <h3>Decision threshold `alpha`</h3>
+            <div class="segmented" id="alphaButtons"></div>
+          </div>
+
+          <div class="control-box">
+            <h3>Alternative hypothesis</h3>
+            <div class="segmented" id="alternativeButtons"></div>
+            <p id="alternativeNote" class="note"></p>
+          </div>
+        </div>
+
+        <div class="run-actions">
+          <button class="action-btn primary-btn" id="generateBtn">Generate new sample</button>
+          <button class="action-btn secondary-btn" id="rerunBtn">Run SciPy on current sample</button>
+        </div>
+
+        <div class="seed-chip" id="seedChip">Seed: not set</div>
+      </div>
+    </section>
+
+    <section class="lab-grid">
+      <aside class="sticky">
+        <div class="summary-card card">
+          <div class="section-label">Current result</div>
+          <div class="summary-top">
+            <h2 id="summaryTitle">Waiting for first run</h2>
+            <p id="summaryScenario">Once the engine is ready, choose a test and generate a sample.</p>
+          </div>
+
+          <div class="metric-grid">
+            <div class="metric">
+              <span>SciPy function</span>
+              <strong id="metricFunction">-</strong>
+            </div>
+            <div class="metric">
+              <span>Statistic</span>
+              <strong id="metricStatistic">-</strong>
+            </div>
+            <div class="metric">
+              <span>P-value</span>
+              <strong id="metricPValue">-</strong>
+            </div>
+            <div class="metric">
+              <span>Effect summary</span>
+              <strong id="metricEffect">-</strong>
+            </div>
+          </div>
+
+          <div class="decision-box">
+            <strong>Inference at current alpha</strong>
+            <p id="decisionText">Generate a sample to see the current inference.</p>
+          </div>
+
+          <div class="detail-card">
+            <h3>Null hypothesis</h3>
+            <p id="nullText">-</p>
+          </div>
+
+          <div class="detail-card">
+            <h3>Alternative hypothesis</h3>
+            <p id="altText">-</p>
+          </div>
+
+          <div class="detail-card">
+            <h3>Why this test helps</h3>
+            <p id="whyText">-</p>
+          </div>
+        </div>
+
+        <div class="story-card card">
+          <div class="section-label">Example anatomy</div>
+          <h2>Use story, data, analysis, interpretation</h2>
+          <div class="story-grid">
+            <div class="story-panel">
+              <h3>Use story</h3>
+              <p id="useStory">-</p>
+            </div>
+            <div class="story-panel">
+              <h3>Data in this example</h3>
+              <p id="dataStory">-</p>
+            </div>
+            <div class="story-panel">
+              <h3>What SciPy is doing</h3>
+              <p id="analysisStory">-</p>
+            </div>
+            <div class="story-panel">
+              <h3>How to interpret this result</h3>
+              <p id="interpretStory">-</p>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <main class="story-stack">
+        <div class="plot-card card">
+          <div class="section-label">Generated sample</div>
+          <h2>See what SciPy is testing</h2>
+          <p id="plotIntro">The chart updates after every run so learners can connect the visible pattern to the test output.</p>
+          <div class="plot-frame">
+            <svg id="plotSvg" viewBox="0 0 760 360" role="img" aria-label="Generated sample plot"></svg>
+          </div>
+        </div>
+
+        <div class="sample-card card">
+          <div class="section-label">Sample details</div>
+          <h2>The actual numbers used in the test</h2>
+          <p id="sampleIntro">The page shows both summary statistics and the exact arrays that SciPy used.</p>
+          <div class="sample-summary-grid" id="sampleSummaryGrid"></div>
+        </div>
+
+        <div class="code-card card">
+          <div class="section-label">Executed SciPy code</div>
+          <h2>Real code, not pseudo-code</h2>
+          <p>Each run updates the arrays and the SciPy call so you can teach from the exact script that produced the result.</p>
+          <div class="code-block">
+            <div class="code-head">
+              <span>Python / SciPy</span>
+              <span id="codeLabel">Waiting for first run</span>
+            </div>
+            <pre><code id="codeOutput"></code></pre>
+          </div>
+        </div>
+
+        <div class="step-card card">
+          <div class="section-label">Step-by-step reading guide</div>
+          <div class="step-title">
+            <div class="step-num">1</div>
+            <div>
+              <h2>Read the result like a data scientist</h2>
+              <p>This section is generated from the current run, so the language stays tied to the actual sample and the actual test output.</p>
+            </div>
+          </div>
+          <div class="step-grid">
+            <div class="detail-card">
+              <h3>Business question</h3>
+              <p id="businessQuestion">-</p>
+            </div>
+            <div class="detail-card">
+              <h3>Statistical question</h3>
+              <p id="statQuestion">-</p>
+            </div>
+            <div class="detail-card">
+              <h3>Assumptions or cautions</h3>
+              <div class="pill-row" id="assumptionPills"></div>
+            </div>
+            <div class="detail-card">
+              <h3>What changed in this sample</h3>
+              <p id="sampleNarrative">-</p>
+            </div>
+            <div class="detail-card">
+              <h3>How to report it</h3>
+              <p id="reportSentence">-</p>
+            </div>
+            <div class="detail-card">
+              <h3>What SciPy does not decide for us</h3>
+              <p id="humanJudgment">-</p>
+            </div>
+          </div>
+        </div>
+      </main>
+    </section>
+  </div>
+
+  <script>
+    const scenarios = {
+      independent: {
+        category: "Mean difference",
+        label: "Two independent groups",
+        teaser: "Old process vs new process, control vs treatment, one group vs another.",
+        businessQuestion: "Did the new dispatch policy reduce average delivery time?",
+        statQuestion: "Are the two group means different, and is the new policy likely lower?",
+        functionName: "scipy.stats.ttest_ind",
+        why: "This is the classroom default when you have two separate groups and a numeric outcome.",
+        useStory: "An operations team pilots a new dispatch policy on one set of deliveries while comparable deliveries continue under the old policy. The decision is whether the new policy reduces average delivery time enough to justify rollout.",
+        dataStory: "The data are two independent samples of delivery times. Each value is one delivery, and each delivery belongs to exactly one group: old policy or new policy.",
+        analysisStory: "SciPy runs Welch's two-sample t-test. It compares the group means while allowing the two groups to have different spreads, then asks whether the observed mean gap is large relative to ordinary within-group variation.",
+        interpretGuide: "Interpret the result by combining the p-value with the estimated mean difference and its confidence interval. A small p-value says the gap is unlikely under equal means; the effect size tells whether the saving is worth acting on.",
+        assumptions: ["independent observations", "numeric response", "use Welch by default", "plot first, test second"],
+        altModes: ["two-sided", "less", "greater"],
+        plotIntro: "Compare the centers of the two groups. The mean gap only matters if it is large relative to the within-group spread."
+      },
+      paired: {
+        category: "Within-unit change",
+        label: "Paired before / after",
+        teaser: "Same person or unit measured twice, such as before and after training.",
+        businessQuestion: "Did the same analysts improve after the workshop?",
+        statQuestion: "Is the mean within-person difference different from zero?",
+        functionName: "scipy.stats.ttest_rel",
+        why: "Pairing removes a lot of irrelevant between-person variation and focuses on change inside each unit.",
+        useStory: "A training team measures the same analysts before and after a workshop. The goal is to see whether the workshop changed performance, not whether two unrelated groups happen to differ.",
+        dataStory: "The data are paired measurements: each analyst contributes a before value and an after value. The unit of analysis is the within-analyst change.",
+        analysisStory: "SciPy runs a paired t-test. Instead of comparing two unrelated averages, it converts each pair into a difference and tests whether the average difference is meaningfully above or below zero.",
+        interpretGuide: "Interpret the result through the average within-person change. A small p-value supports a systematic shift across paired units, but you still ask whether the size of the change is practically meaningful.",
+        assumptions: ["real pairing", "analyze differences", "numeric outcome", "paired plot is essential"],
+        altModes: ["two-sided", "greater", "less"],
+        plotIntro: "The linking lines are the main story. The paired test is really a test on the differences, not on two unrelated averages."
+      },
+      one_sample: {
+        category: "Mean vs target",
+        label: "One sample vs target",
+        teaser: "Check whether a sample mean misses a benchmark or promised level.",
+        businessQuestion: "Is average wait time above the service-level target of 4 minutes?",
+        statQuestion: "Is the sample mean different from the benchmark value?",
+        functionName: "scipy.stats.ttest_1samp",
+        why: "Use this when you have one numeric sample and a fixed reference target rather than another sampled group.",
+        useStory: "A service manager promises customers an average wait time of 4 minutes. The question is whether the observed sample suggests the process is actually missing that benchmark.",
+        dataStory: "The data are one numeric sample of wait times plus a fixed target value. The benchmark is not estimated from another sample; it is a reference point set by the service promise.",
+        analysisStory: "SciPy runs a one-sample t-test. It measures how far the sample mean is from the target after scaling by the uncertainty in the sample.",
+        interpretGuide: "Interpret the result as evidence for or against the process meeting the target. A small p-value suggests the mean wait time is credibly away from the benchmark; the direction tells whether you are better or worse than promised.",
+        assumptions: ["fixed benchmark", "numeric sample", "target known in advance", "look at sample shape"],
+        altModes: ["two-sided", "greater", "less"],
+        plotIntro: "The benchmark line is fixed. The question is whether the sample cloud sits unusually far away from that line."
+      },
+      nonparametric: {
+        category: "Rank-based alternative",
+        label: "Skewed data / outliers",
+        teaser: "A practical option when the distribution is heavily skewed or outlier-heavy.",
+        businessQuestion: "Do order values tend to be higher in one region even though the data are very skewed?",
+        statQuestion: "Do the rank positions in one group tend to be higher than in the other?",
+        functionName: "scipy.stats.mannwhitneyu",
+        why: "This is helpful when a mean-based test would be fragile because a few extreme values dominate the story.",
+        useStory: "A retail team compares order values across two regions, but the values are skewed and a few unusually large purchases dominate the picture. The aim is to compare typical ordering behavior without letting one or two extremes dictate the story.",
+        dataStory: "The data are two independent samples of order values. The shapes are visibly skewed, so medians and rank positions are more informative than raw means.",
+        analysisStory: "SciPy runs the Mann-Whitney U test. It ranks all values from both groups together and checks whether one group's observations tend to occupy higher ranks than the other's.",
+        interpretGuide: "Interpret the result as evidence of a distributional shift, not automatically as a mean difference. A small p-value suggests one region tends to produce larger values, but you should describe that in the language of ranks, medians, and skew.",
+        assumptions: ["independent samples", "rank-based interpretation", "skew visible", "question is not identical to a t-test"],
+        altModes: ["two-sided", "greater", "less"],
+        plotIntro: "The outlier is part of the teaching story. This is where rank-based reasoning becomes useful."
+      },
+      categorical: {
+        category: "Counts and proportions",
+        label: "Categorical counts",
+        teaser: "Association in contingency tables such as click / no-click by campaign.",
+        businessQuestion: "Is conversion independent of campaign version?",
+        statQuestion: "Does the contingency table depart from what independence would predict?",
+        functionName: "scipy.stats.chi2_contingency",
+        why: "This is for counts in cells, not numeric means. The table itself is the data structure.",
+        useStory: "A marketing team tests two campaign versions and tracks whether each visitor converts. The decision is whether conversion seems independent of campaign version or whether the pattern of counts suggests a genuine association.",
+        dataStory: "The data are counts in a 2x2 table: campaign by conversion status. Each cell stores how many observations fell into that category combination.",
+        analysisStory: "SciPy runs a chi-square test of independence. It compares the observed table against the counts we would expect if campaign version and conversion were unrelated.",
+        interpretGuide: "Interpret the result by reading both the p-value and the conversion rates. A small p-value suggests the table departs from independence, but the rate gap tells whether the difference is commercially important.",
+        assumptions: ["categorical counts", "contingency table", "check expected counts", "effect size still matters"],
+        altModes: ["two-sided"],
+        plotIntro: "When the outcome is categorical, the data live in table cells rather than on a numeric scale."
+      }
+    };
+
+    const altLabels = {
+      "two-sided": "Two-sided",
+      "less": "Directional: less",
+      "greater": "Directional: greater"
+    };
+
+    const alphaOptions = [0.01, 0.05, 0.1];
+
+    const state = {
+      scenario: "independent",
+      alpha: 0.05,
+      alternative: "two-sided",
+      seed: Math.floor(Math.random() * 1000000),
+      ready: false,
+      busy: false,
+      pyodide: null,
+      runScenarioFn: null,
+      currentResult: null
+    };
+
+    const PYTHON_BOOTSTRAP = `
+import json
+import numpy as np
+from scipy import stats
+
+def _round_list(values, digits=2):
+    return [round(float(v), digits) for v in values]
+
+def _safe_ci(result, confidence_level):
+    try:
+        ci = result.confidence_interval(confidence_level=confidence_level)
+        return [round(float(ci.low), 3), round(float(ci.high), 3)]
+    except Exception:
+        return None
+
+def _decision_text(pvalue, alpha):
+    return "Reject H0" if pvalue < alpha else "Do not reject H0"
+
+def _format_alt(alt):
+    if alt == "less":
+        return "less than"
+    if alt == "greater":
+        return "greater than"
+    return "different from"
+
+def run_scenario(name, seed, alpha=0.05, alternative="two-sided"):
+    rng = np.random.default_rng(int(seed))
+    result = {}
+    conf_level = max(0.80, min(0.99, 1.0 - float(alpha)))
+
+    if name == "independent":
+        old = np.round(rng.normal(36.0, 2.3, 14), 2)
+        shift = rng.normal(-1.7, 0.7)
+        new = np.round(rng.normal(36.0 + shift, 2.0, 14), 2)
+        test = stats.ttest_ind(old, new, equal_var=False, alternative=alternative)
+        diff = float(np.mean(new) - np.mean(old))
+        ci = _safe_ci(test, conf_level)
+        result = {
+            "title": "Two independent groups",
+            "scenario_text": "Old dispatch policy vs new dispatch policy for delivery times.",
+            "function_name": "scipy.stats.ttest_ind",
+            "code_label": "Welch independent t-test",
+            "statistic": round(float(test.statistic), 3),
+            "pvalue": round(float(test.pvalue), 6),
+            "decision": _decision_text(float(test.pvalue), alpha),
+            "effect_label": "Mean difference (new - old)",
+            "effect_value": round(diff, 3),
+            "ci_label": f"{int(conf_level * 100)}% confidence interval",
+            "ci_value": ci,
+            "null_text": "The mean delivery time under the two policies is the same.",
+            "alt_text": f"The mean delivery time under the new policy is {_format_alt(alternative)} the old-policy mean.",
+            "plain_story": "SciPy is testing whether the gap between the two sample means is large compared with the variation inside the two groups.",
+            "manager_story": "If this were a real pilot, the recommendation would depend on both the p-value and whether the average time saving is operationally meaningful.",
+            "caution_story": "Welch's version is safer than the equal-variance default because it does not force the two groups to have the same spread.",
+            "sample_narrative": f"There are {len(old)} deliveries under each policy in this run. The old-policy mean is {round(np.mean(old), 2)} minutes, the new-policy mean is {round(np.mean(new), 2)} minutes, and the raw gap is {round(np.mean(new) - np.mean(old), 2)} minutes.",
+            "report_sentence": f"Welch's t-test comparing the two policies gave t = {round(float(test.statistic), 3)} and p = {round(float(test.pvalue), 4)}.",
+            "human_judgment": "SciPy tells us whether the observed difference looks unusual under the null, but we still need to judge the size of the time saving and the quality of the study design.",
+            "plot_type": "groups",
+            "sample_boxes": [
+                {
+                    "title": "Old policy sample",
+                    "summary": f"n = {len(old)}, mean = {round(np.mean(old), 2)}, sd = {round(np.std(old, ddof=1), 2)}",
+                    "values": _round_list(old.tolist())
+                },
+                {
+                    "title": "New policy sample",
+                    "summary": f"n = {len(new)}, mean = {round(np.mean(new), 2)}, sd = {round(np.std(new, ddof=1), 2)}",
+                    "values": _round_list(new.tolist())
+                }
+            ],
+            "plot_payload": {
+                "groups": [
+                    {"name": "Old policy", "color": "#c2410c", "values": _round_list(old.tolist())},
+                    {"name": "New policy", "color": "#0f766e", "values": _round_list(new.tolist())}
+                ],
+                "ylabel": "Delivery time (min)"
+            },
+            "code": f'''from scipy import stats
+
+old_policy = {old.tolist()}
+new_policy = {new.tolist()}
+
+result = stats.ttest_ind(
+    old_policy,
+    new_policy,
+    equal_var=False,
+    alternative="{alternative}"
+)
+print(result.statistic, result.pvalue)'''
+        }
+
+    elif name == "paired":
+        before = np.round(rng.normal(18.3, 1.2, 12), 2)
+        improvement = np.round(rng.normal(1.1, 0.45, 12), 2)
+        after = np.round(before - improvement, 2)
+        test = stats.ttest_rel(before, after, alternative=alternative)
+        diff = float(np.mean(after - before))
+        ci = _safe_ci(test, conf_level)
+        result = {
+            "title": "Paired before / after",
+            "scenario_text": "The same analysts measured before and after a training intervention.",
+            "function_name": "scipy.stats.ttest_rel",
+            "code_label": "Paired t-test",
+            "statistic": round(float(test.statistic), 3),
+            "pvalue": round(float(test.pvalue), 6),
+            "decision": _decision_text(float(test.pvalue), alpha),
+            "effect_label": "Mean within-person change (after - before)",
+            "effect_value": round(diff, 3),
+            "ci_label": f"{int(conf_level * 100)}% confidence interval",
+            "ci_value": ci,
+            "null_text": "The mean before-after difference is zero.",
+            "alt_text": f"The mean before-after difference is {_format_alt(alternative)} zero.",
+            "plain_story": "SciPy is not comparing unrelated groups here. It is asking whether the same units tend to move up or down after the intervention.",
+            "manager_story": "A paired design is powerful because each analyst acts as their own baseline, which usually gives a cleaner estimate of change.",
+            "caution_story": "If the pairing is real, use a paired test. Using an independent-groups test here would throw away valuable design information.",
+            "sample_narrative": f"There are {len(before)} analysts measured twice in this run. Average task time changed from {round(np.mean(before), 2)} to {round(np.mean(after), 2)} minutes, and {int(np.sum(after < before))} of {len(before)} analysts improved.",
+            "report_sentence": f"The paired t-test gave t = {round(float(test.statistic), 3)} and p = {round(float(test.pvalue), 4)} for the before-after change.",
+            "human_judgment": "Even with a low p-value, we still need to check whether the workshop effect is large enough to matter in practice and whether any time trend or learning effect could explain it.",
+            "plot_type": "paired",
+            "sample_boxes": [
+                {
+                    "title": "Before values",
+                    "summary": f"n = {len(before)}, mean = {round(np.mean(before), 2)}, sd = {round(np.std(before, ddof=1), 2)}",
+                    "values": _round_list(before.tolist())
+                },
+                {
+                    "title": "After values",
+                    "summary": f"n = {len(after)}, mean = {round(np.mean(after), 2)}, sd = {round(np.std(after, ddof=1), 2)}",
+                    "values": _round_list(after.tolist())
+                }
+            ],
+            "plot_payload": {
+                "pairs": [
+                    {"label": chr(65+i), "before": float(before[i]), "after": float(after[i])}
+                    for i in range(len(before))
+                ],
+                "ylabel": "Task time (min)"
+            },
+            "code": f'''from scipy import stats
+
+before = {before.tolist()}
+after = {after.tolist()}
+
+result = stats.ttest_rel(
+    before,
+    after,
+    alternative="{alternative}"
+)
+print(result.statistic, result.pvalue)'''
+        }
+
+    elif name == "one_sample":
+        target = 4.0
+        sample = np.round(rng.normal(4.35, 0.5, 16), 2)
+        test = stats.ttest_1samp(sample, popmean=target, alternative=alternative)
+        diff = float(np.mean(sample) - target)
+        ci = _safe_ci(test, conf_level)
+        result = {
+            "title": "One sample vs target",
+            "scenario_text": "Customer support wait times compared against a promised service-level target.",
+            "function_name": "scipy.stats.ttest_1samp",
+            "code_label": "One-sample t-test",
+            "statistic": round(float(test.statistic), 3),
+            "pvalue": round(float(test.pvalue), 6),
+            "decision": _decision_text(float(test.pvalue), alpha),
+            "effect_label": "Mean difference from target",
+            "effect_value": round(diff, 3),
+            "ci_label": f"{int(conf_level * 100)}% confidence interval",
+            "ci_value": ci,
+            "null_text": "The population mean wait time equals the target of 4 minutes.",
+            "alt_text": f"The population mean wait time is {_format_alt(alternative)} the 4-minute target.",
+            "plain_story": "SciPy is checking whether the sample mean sits unusually far from the target once sample uncertainty is taken into account.",
+            "manager_story": "This is a natural service-level question: are we missing the target in a way that is statistically credible, or did we just observe a noisy sample?",
+            "caution_story": "A benchmark is not another sample. If both sides are sampled, we should not use a one-sample test.",
+            "sample_narrative": f"There are {len(sample)} observed wait times in this run. The sample mean is {round(np.mean(sample), 2)} minutes against a fixed target of {target} minutes, so the raw gap is {round(np.mean(sample) - target, 2)} minutes.",
+            "report_sentence": f"The one-sample t-test against the 4-minute target gave t = {round(float(test.statistic), 3)} and p = {round(float(test.pvalue), 4)}.",
+            "human_judgment": "A statistically credible miss of the target is still not the full story; we should also ask whether the operational gap is large enough to justify intervention.",
+            "plot_type": "benchmark",
+            "sample_boxes": [
+                {
+                    "title": "Observed sample",
+                    "summary": f"n = {len(sample)}, mean = {round(np.mean(sample), 2)}, sd = {round(np.std(sample, ddof=1), 2)}",
+                    "values": _round_list(sample.tolist())
+                },
+                {
+                    "title": "Benchmark",
+                    "summary": "Fixed target value",
+                    "values": [target]
+                }
+            ],
+            "plot_payload": {
+                "values": _round_list(sample.tolist()),
+                "target": target,
+                "ylabel": "Wait time (min)"
+            },
+            "code": f'''from scipy import stats
+
+wait_times = {sample.tolist()}
+target = {target}
+
+result = stats.ttest_1samp(
+    wait_times,
+    popmean=target,
+    alternative="{alternative}"
+)
+print(result.statistic, result.pvalue)'''
+        }
+
+    elif name == "nonparametric":
+        region_a = np.round(rng.lognormal(mean=3.15, sigma=0.45, size=10), 2)
+        region_a[-1] = round(float(region_a[-1] * 2.2), 2)
+        region_b = np.round(rng.lognormal(mean=2.9, sigma=0.32, size=10), 2)
+        test = stats.mannwhitneyu(region_a, region_b, alternative=alternative)
+        diff = float(np.median(region_a) - np.median(region_b))
+        result = {
+            "title": "Skewed data / rank-based alternative",
+            "scenario_text": "Two regions compared on order value when the distribution is clearly skewed.",
+            "function_name": "scipy.stats.mannwhitneyu",
+            "code_label": "Mann-Whitney U test",
+            "statistic": round(float(test.statistic), 3),
+            "pvalue": round(float(test.pvalue), 6),
+            "decision": _decision_text(float(test.pvalue), alpha),
+            "effect_label": "Median gap (A - B)",
+            "effect_value": round(diff, 3),
+            "ci_label": "Confidence interval",
+            "ci_value": None,
+            "null_text": "The two groups do not differ in distribution position.",
+            "alt_text": f"One group tends to take values {_format_alt(alternative)} the other.",
+            "plain_story": "SciPy is comparing rank order rather than trusting a mean difference that could be distorted by skew and outliers.",
+            "manager_story": "This is a good way to teach that the choice of test should follow the shape of the data, not habit.",
+            "caution_story": "A rank-based test does not answer exactly the same question as a mean-based t-test, so the interpretation should change too.",
+            "sample_narrative": f"Each region contributes {len(region_a)} order values in this run. Region A has a median of {round(np.median(region_a), 2)} and a maximum of {round(np.max(region_a), 2)}, while region B has a median of {round(np.median(region_b), 2)} and a maximum of {round(np.max(region_b), 2)}.",
+            "report_sentence": f"The Mann-Whitney U test gave U = {round(float(test.statistic), 3)} and p = {round(float(test.pvalue), 4)} for the regional comparison.",
+            "human_judgment": "SciPy can rank the data for us, but we still need to decide whether a rank-based shift is the business quantity we actually care about.",
+            "plot_type": "groups",
+            "sample_boxes": [
+                {
+                    "title": "Region A sample",
+                    "summary": f"n = {len(region_a)}, median = {round(np.median(region_a), 2)}, max = {round(np.max(region_a), 2)}",
+                    "values": _round_list(region_a.tolist())
+                },
+                {
+                    "title": "Region B sample",
+                    "summary": f"n = {len(region_b)}, median = {round(np.median(region_b), 2)}, max = {round(np.max(region_b), 2)}",
+                    "values": _round_list(region_b.tolist())
+                }
+            ],
+            "plot_payload": {
+                "groups": [
+                    {"name": "Region A", "color": "#d97706", "values": _round_list(region_a.tolist())},
+                    {"name": "Region B", "color": "#0f766e", "values": _round_list(region_b.tolist())}
+                ],
+                "ylabel": "Order value"
+            },
+            "code": f'''from scipy import stats
+
+region_a = {region_a.tolist()}
+region_b = {region_b.tolist()}
+
+result = stats.mannwhitneyu(
+    region_a,
+    region_b,
+    alternative="{alternative}"
+)
+print(result.statistic, result.pvalue)'''
+        }
+
+    elif name == "categorical":
+        n_a = 120
+        n_b = 120
+        conv_a = int(rng.binomial(n_a, 0.28))
+        conv_b = int(rng.binomial(n_b, 0.42))
+        table = np.array([[n_a - conv_a, conv_a], [n_b - conv_b, conv_b]])
+        chi2, pvalue, dof, expected = stats.chi2_contingency(table, correction=False)
+        rate_gap = conv_b / n_b - conv_a / n_a
+        result = {
+            "title": "Categorical counts / proportions",
+            "scenario_text": "Campaign version compared against conversion status in a 2x2 table.",
+            "function_name": "scipy.stats.chi2_contingency",
+            "code_label": "Chi-square test of independence",
+            "statistic": round(float(chi2), 3),
+            "pvalue": round(float(pvalue), 6),
+            "decision": _decision_text(float(pvalue), alpha),
+            "effect_label": "Conversion-rate gap (B - A)",
+            "effect_value": round(float(rate_gap), 3),
+            "ci_label": "Expected counts",
+            "ci_value": _round_list(expected.flatten().tolist(), 2),
+            "null_text": "Campaign version and conversion are independent.",
+            "alt_text": "Campaign version and conversion are associated.",
+            "plain_story": "SciPy is comparing the observed contingency table against the table we would expect if campaign and conversion were unrelated.",
+            "manager_story": "The chi-square result should be read with the actual conversion rates, not as a substitute for them.",
+            "caution_story": "A low p-value here means the pattern of counts looks non-random, not that the campaign lift is automatically big enough to matter.",
+            "sample_narrative": f"The data are counts from {n_a + n_b} visitors in this run: campaign A converted {conv_a} of {n_a} visitors ({round(conv_a / n_a, 3)}), and campaign B converted {conv_b} of {n_b} visitors ({round(conv_b / n_b, 3)}).",
+            "report_sentence": f"The chi-square test gave chi2 = {round(float(chi2), 3)} and p = {round(float(pvalue), 4)} for the 2x2 campaign table.",
+            "human_judgment": "SciPy checks the independence model, but we still need to inspect the actual rates and ask whether the lift is commercially meaningful.",
+            "plot_type": "table",
+            "sample_boxes": [
+                {
+                    "title": "Observed count table",
+                    "summary": "Rows: campaign A, campaign B",
+                    "values": [[int(table[0,0]), int(table[0,1])], [int(table[1,0]), int(table[1,1])]]
+                },
+                {
+                    "title": "Observed rates",
+                    "summary": "Conversion rates",
+                    "values": [round(conv_a / n_a, 3), round(conv_b / n_b, 3)]
+                }
+            ],
+            "plot_payload": {
+                "rows": ["Campaign A", "Campaign B"],
+                "cols": ["No conversion", "Conversion"],
+                "table": [[int(table[0,0]), int(table[0,1])], [int(table[1,0]), int(table[1,1])]],
+                "rates": [round(conv_a / n_a, 3), round(conv_b / n_b, 3)]
+            },
+            "code": f'''from scipy import stats
+import numpy as np
+
+table = np.array({table.tolist()})
+
+chi2, pvalue, dof, expected = stats.chi2_contingency(
+    table,
+    correction=False
+)
+print(chi2, pvalue)'''
+        }
+
+    return json.dumps(result)
+`;
+
+    const statusDot = document.getElementById("statusDot");
+    const statusText = document.getElementById("statusText");
+    const statusDetail = document.getElementById("statusDetail");
+    const testGrid = document.getElementById("testGrid");
+    const alphaButtons = document.getElementById("alphaButtons");
+    const alternativeButtons = document.getElementById("alternativeButtons");
+    const alternativeNote = document.getElementById("alternativeNote");
+    const generateBtn = document.getElementById("generateBtn");
+    const rerunBtn = document.getElementById("rerunBtn");
+    const seedChip = document.getElementById("seedChip");
+
+    function randomSeed() {
+      return Math.floor(Math.random() * 1000000);
+    }
+
+    function setBusy(busy, label = "") {
+      state.busy = busy;
+      generateBtn.disabled = busy || !state.ready;
+      rerunBtn.disabled = busy || !state.ready;
+      if (busy) {
+        statusText.textContent = label || "Running SciPy...";
+      } else if (state.ready) {
+        statusText.textContent = "Pyodide and SciPy are ready.";
+      }
+    }
+
+    function updateStatus(kind, text, detail) {
+      statusDot.className = `status-dot${kind ? " " + kind : ""}`;
+      statusText.textContent = text;
+      statusDetail.textContent = detail;
+    }
+
+    function syntaxHighlight(code) {
+      return code
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/\b(from|import|print)\b/g, '<span class="kw">$1</span>')
+        .replace(/\b(stats|np|table|result|chi2|pvalue|dof|expected)\b/g, '<span class="fn">$1</span>')
+        .replace(/\b(ttest_ind|ttest_rel|ttest_1samp|mannwhitneyu|chi2_contingency)\b/g, '<span class="fn">$1</span>')
+        .replace(/("[^"]*"|'[^']*')/g, '<span class="str">$1</span>')
+        .replace(/\b(\d+(\.\d+)?)\b/g, '<span class="num">$1</span>');
+    }
+
+    function formatPValue(p) {
+      return p < 0.001 ? "< 0.001" : p.toFixed(4);
+    }
+
+    function formatEffect(value) {
+      if (value === null || value === undefined) return "-";
+      return value.toFixed(3);
+    }
+
+    function formatCI(result) {
+      if (!result.ci_value) return "Not shown for this test";
+      if (Array.isArray(result.ci_value) && result.ci_value.length === 2) {
+        return `[${result.ci_value[0]}, ${result.ci_value[1]}]`;
+      }
+      return String(result.ci_value);
+    }
+
+    function buildDataStory(cfg, result) {
+      return `${cfg.dataStory} ${result.sample_narrative}`;
+    }
+
+    function buildAnalysisStory(cfg, result) {
+      return `${cfg.analysisStory} ${result.report_sentence}`;
+    }
+
+    function buildInterpretStory(cfg, result) {
+      const pieces = [
+        cfg.interpretGuide,
+        `${result.decision} at alpha = ${state.alpha} because p = ${formatPValue(result.pvalue)}.`,
+        `In this run, the observed ${result.effect_label.toLowerCase()} is ${formatEffect(result.effect_value)}.`,
+        result.ci_value ? `${result.ci_label} = ${formatCI(result)}.` : "",
+        result.human_judgment
+      ].filter(Boolean);
+      return pieces.join(" ");
+    }
+
+    function renderTestButtons() {
+      testGrid.innerHTML = "";
+      Object.entries(scenarios).forEach(([id, config]) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = `test-option${state.scenario === id ? " active" : ""}`;
+        button.innerHTML = `
+          <span class="test-category">${config.category}</span>
+          <span class="test-title">${config.label}</span>
+          <p>${config.teaser}</p>
+        `;
+        button.addEventListener("click", () => {
+          state.scenario = id;
+          if (!scenarios[id].altModes.includes(state.alternative)) {
+            state.alternative = scenarios[id].altModes[0];
+          }
+          renderStaticBits();
+          if (state.ready) {
+            runCurrentSample(true);
+          }
+        });
+        testGrid.appendChild(button);
+      });
+    }
+
+    function renderAlphaButtons() {
+      alphaButtons.innerHTML = "";
+      alphaOptions.forEach((alpha) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = alpha.toFixed(2);
+        button.className = alpha === state.alpha ? "active" : "";
+        button.addEventListener("click", () => {
+          state.alpha = alpha;
+          renderAlphaButtons();
+          if (state.ready) {
+            runCurrentSample(false);
+          }
+        });
+        alphaButtons.appendChild(button);
+      });
+    }
+
+    function renderAlternativeButtons() {
+      const modes = scenarios[state.scenario].altModes;
+      alternativeButtons.innerHTML = "";
+      ["two-sided", "less", "greater"].forEach((mode) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = altLabels[mode];
+        button.disabled = !modes.includes(mode);
+        button.className = state.alternative === mode ? "active" : "";
+        button.addEventListener("click", () => {
+          if (!modes.includes(mode)) return;
+          state.alternative = mode;
+          renderAlternativeButtons();
+          if (state.ready) {
+            runCurrentSample(false);
+          }
+        });
+        alternativeButtons.appendChild(button);
+      });
+      alternativeNote.textContent = modes.length === 1
+        ? "This test is naturally non-directional in this lab."
+        : "Directional alternatives are useful only when the direction was justified before seeing the data.";
+    }
+
+    function setText(id, text) {
+      document.getElementById(id).textContent = text;
+    }
+
+    function renderStaticBits() {
+      renderTestButtons();
+      renderAlphaButtons();
+      renderAlternativeButtons();
+      generateBtn.disabled = !state.ready || state.busy;
+      rerunBtn.disabled = !state.ready || state.busy;
+      seedChip.textContent = `Seed: ${state.seed}`;
+      const cfg = scenarios[state.scenario];
+      setText("summaryTitle", cfg.label);
+      setText("summaryScenario", cfg.teaser);
+      setText("metricFunction", cfg.functionName);
+      setText("plotIntro", cfg.plotIntro);
+      setText("businessQuestion", cfg.businessQuestion);
+      setText("statQuestion", cfg.statQuestion);
+      setText("useStory", cfg.useStory);
+      setText("dataStory", `${cfg.dataStory} Generate a sample to see the actual numbers and summaries.`);
+      setText("analysisStory", cfg.analysisStory);
+      setText("interpretStory", `${cfg.interpretGuide} Generate a sample to see the p-value, effect estimate, and decision.`);
+    }
+
+    async function initPyodideEngine() {
+      try {
+        updateStatus("", "Loading Pyodide and SciPy...", "This uses the browser-side Python runtime, so the first load may take a little while.");
+        const pyodide = await loadPyodide();
+        await pyodide.loadPackage(["numpy", "scipy"]);
+        await pyodide.runPythonAsync(PYTHON_BOOTSTRAP);
+        state.pyodide = pyodide;
+        state.runScenarioFn = pyodide.globals.get("run_scenario");
+        state.ready = true;
+        updateStatus("ready", "Pyodide and SciPy are ready.", "The page can now generate samples and run real SciPy code directly in the browser.");
+        renderStaticBits();
+        await runCurrentSample(true);
+      } catch (error) {
+        console.error(error);
+        updateStatus("error", "Could not initialize the Python engine.", "This live lab depends on loading Pyodide and SciPy from the internet. Try opening the page through a local web server with an active connection.");
+      }
+    }
+
+    function convertPyResult(raw) {
+      if (typeof raw === "string") return raw;
+      if (raw && typeof raw.toString === "function") {
+        const text = raw.toString();
+        if (typeof raw.destroy === "function") raw.destroy();
+        return text;
+      }
+      return String(raw);
+    }
+
+    async function runCurrentSample(generateNew) {
+      if (!state.ready || !state.runScenarioFn) return;
+      if (generateNew) {
+        state.seed = randomSeed();
+      }
+      renderStaticBits();
+      setBusy(true, generateNew ? "Generating a new sample and running SciPy..." : "Running SciPy on the current sample...");
+      try {
+        const raw = state.runScenarioFn(state.scenario, state.seed, state.alpha, state.alternative);
+        const parsed = JSON.parse(convertPyResult(raw));
+        state.currentResult = parsed;
+        renderResult(parsed);
+        setBusy(false);
+      } catch (error) {
+        console.error(error);
+        setBusy(false);
+        updateStatus("error", "The browser-side SciPy run failed.", "The page loaded, but the specific analysis step threw an error. Open the browser console for details.");
+      }
+    }
+
+    function renderSampleBoxes(result) {
+      const grid = document.getElementById("sampleSummaryGrid");
+      grid.innerHTML = "";
+      result.sample_boxes.forEach((box) => {
+        const div = document.createElement("div");
+        div.className = "sample-box";
+        const values = Array.isArray(box.values) && Array.isArray(box.values[0])
+          ? box.values.map((row) => row.join(" | ")).join("\n")
+          : Array.isArray(box.values)
+            ? box.values.join(", ")
+            : String(box.values);
+        div.innerHTML = `
+          <h3>${box.title}</h3>
+          <p>${box.summary}</p>
+          <div class="sample-values">${values}</div>
+        `;
+        grid.appendChild(div);
+      });
+    }
+
+    function renderAssumptionPills() {
+      const wrap = document.getElementById("assumptionPills");
+      wrap.innerHTML = "";
+      scenarios[state.scenario].assumptions.forEach((item) => {
+        const span = document.createElement("span");
+        span.className = "pill";
+        span.textContent = item;
+        wrap.appendChild(span);
+      });
+    }
+
+    function renderResult(result) {
+      const cfg = scenarios[state.scenario];
+      setText("summaryTitle", result.title);
+      setText("summaryScenario", result.scenario_text);
+      setText("metricFunction", result.function_name);
+      setText("metricStatistic", String(result.statistic));
+      setText("metricPValue", formatPValue(result.pvalue));
+      setText("metricEffect", `${result.effect_label}: ${formatEffect(result.effect_value)}`);
+      setText("decisionText", `${result.decision} at alpha = ${state.alpha}. ${result.ci_label}: ${formatCI(result)}.`);
+      setText("nullText", result.null_text);
+      setText("altText", result.alt_text);
+      setText("whyText", cfg.why);
+      setText("useStory", cfg.useStory);
+      setText("dataStory", buildDataStory(cfg, result));
+      setText("analysisStory", buildAnalysisStory(cfg, result));
+      setText("interpretStory", buildInterpretStory(cfg, result));
+      setText("plotIntro", cfg.plotIntro);
+      setText("sampleIntro", result.sample_narrative);
+      setText("codeLabel", result.code_label);
+      document.getElementById("codeOutput").innerHTML = syntaxHighlight(result.code);
+      setText("businessQuestion", cfg.businessQuestion);
+      setText("statQuestion", cfg.statQuestion);
+      setText("sampleNarrative", result.sample_narrative);
+      setText("reportSentence", result.report_sentence);
+      setText("humanJudgment", result.human_judgment);
+      renderAssumptionPills();
+      renderSampleBoxes(result);
+      renderPlot(result);
+    }
+
+    function createSvgPlot(result) {
+      const svg = document.getElementById("plotSvg");
+      const payload = result.plot_payload;
+
+      function line(x1, y1, x2, y2, color, width = 1, dash = "") {
+        return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="${width}" ${dash ? `stroke-dasharray="${dash}"` : ""}/>`;
+      }
+
+      function circle(cx, cy, r, fill, opacity = 0.95) {
+        return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" fill-opacity="${opacity}"/>`;
+      }
+
+      function label(text, x, y, opts = "") {
+        return `<text x="${x}" y="${y}" ${opts}>${text}</text>`;
+      }
+
+      function scale(value, min, max, pixelMin, pixelMax) {
+        const ratio = (value - min) / (max - min || 1);
+        return pixelMin + ratio * (pixelMax - pixelMin);
+      }
+
+      let html = `<rect x="18" y="16" width="724" height="324" rx="24" fill="rgba(255,255,255,0.96)" stroke="rgba(20,34,43,0.09)"/>`;
+
+      if (result.plot_type === "groups") {
+        const groups = payload.groups;
+        const allValues = groups.flatMap((g) => g.values);
+        const min = Math.min(...allValues) - 1;
+        const max = Math.max(...allValues) + 1;
+        const plot = { x: 70, y: 52, w: 620, h: 226 };
+        html += label("Generated numeric sample", 48, 42, 'font-size="17" font-weight="700" fill="#13222a"');
+        for (let i = 0; i < 4; i++) {
+          const gy = plot.y + (plot.h / 4) * i;
+          html += line(plot.x, gy, plot.x + plot.w, gy, "rgba(20,34,43,0.08)");
+        }
+        html += line(plot.x, plot.y, plot.x, plot.y + plot.h, "rgba(20,34,43,0.25)", 1.2);
+        html += line(plot.x, plot.y + plot.h, plot.x + plot.w, plot.y + plot.h, "rgba(20,34,43,0.25)", 1.2);
+        html += label(payload.ylabel, 28, plot.y + plot.h / 2, 'font-size="15" fill="#42545d" text-anchor="middle" transform="rotate(-90 28 165)"');
+        const centers = groups.length === 2 ? [230, 520] : [380];
+        groups.forEach((group, idx) => {
+          const cx = centers[idx] || (140 + idx * 180);
+          group.values.forEach((value, i) => {
+            const x = cx + (i - (group.values.length - 1) / 2) * 18;
+            const y = scale(value, min, max, plot.y + plot.h - 12, plot.y + 12);
+            html += circle(x, y, 5.8, group.color);
+          });
+          const mean = group.values.reduce((a, b) => a + b, 0) / group.values.length;
+          const meanY = scale(mean, min, max, plot.y + plot.h - 12, plot.y + 12);
+          html += line(cx - 70, meanY, cx + 70, meanY, group.color, 4);
+          html += label(group.name, cx, plot.y + plot.h + 28, `font-size="16" font-weight="700" fill="${group.color}" text-anchor="middle"`);
+          html += label(`mean = ${mean.toFixed(2)}`, cx, plot.y + plot.h + 48, `font-size="12" fill="#5f6f77" text-anchor="middle"`);
+        });
+      } else if (result.plot_type === "paired") {
+        const pairs = payload.pairs;
+        const vals = pairs.flatMap((d) => [d.before, d.after]);
+        const min = Math.min(...vals) - 1;
+        const max = Math.max(...vals) + 1;
+        const plot = { x: 96, y: 52, w: 560, h: 226 };
+        const beforeX = 210;
+        const afterX = 520;
+        html += label("Generated paired sample", 48, 42, 'font-size="17" font-weight="700" fill="#13222a"');
+        for (let i = 0; i < 4; i++) {
+          const gy = plot.y + (plot.h / 4) * i;
+          html += line(plot.x, gy, plot.x + plot.w, gy, "rgba(20,34,43,0.08)");
+        }
+        html += line(plot.x, plot.y, plot.x, plot.y + plot.h, "rgba(20,34,43,0.25)", 1.2);
+        html += line(plot.x, plot.y + plot.h, plot.x + plot.w, plot.y + plot.h, "rgba(20,34,43,0.25)", 1.2);
+        html += label(payload.ylabel, 42, plot.y + plot.h / 2, 'font-size="15" fill="#42545d" text-anchor="middle" transform="rotate(-90 42 165)"');
+        pairs.forEach((pair) => {
+          const y1 = scale(pair.before, min, max, plot.y + plot.h - 12, plot.y + 12);
+          const y2 = scale(pair.after, min, max, plot.y + plot.h - 12, plot.y + 12);
+          html += line(beforeX, y1, afterX, y2, "rgba(20,34,43,0.22)", 2);
+          html += circle(beforeX, y1, 5.8, "#c2410c");
+          html += circle(afterX, y2, 5.8, "#0f766e");
+        });
+        html += label("Before", beforeX, plot.y + plot.h + 30, 'font-size="16" font-weight="700" fill="#c2410c" text-anchor="middle"');
+        html += label("After", afterX, plot.y + plot.h + 30, 'font-size="16" font-weight="700" fill="#0f766e" text-anchor="middle"');
+      } else if (result.plot_type === "benchmark") {
+        const vals = payload.values;
+        const min = Math.min(...vals, payload.target) - 0.8;
+        const max = Math.max(...vals, payload.target) + 0.8;
+        const plot = { x: 86, y: 52, w: 594, h: 226 };
+        html += label("Generated sample against benchmark", 48, 42, 'font-size="17" font-weight="700" fill="#13222a"');
+        for (let i = 0; i < 4; i++) {
+          const gy = plot.y + (plot.h / 4) * i;
+          html += line(plot.x, gy, plot.x + plot.w, gy, "rgba(20,34,43,0.08)");
+        }
+        html += line(plot.x, plot.y, plot.x, plot.y + plot.h, "rgba(20,34,43,0.25)", 1.2);
+        html += line(plot.x, plot.y + plot.h, plot.x + plot.w, plot.y + plot.h, "rgba(20,34,43,0.25)", 1.2);
+        html += label(payload.ylabel, 32, plot.y + plot.h / 2, 'font-size="15" fill="#42545d" text-anchor="middle" transform="rotate(-90 32 165)"');
+        const targetY = scale(payload.target, min, max, plot.y + plot.h - 12, plot.y + 12);
+        html += line(plot.x, targetY, plot.x + plot.w, targetY, "#c2410c", 3.2, "8 7");
+        html += label(`Target = ${payload.target}`, plot.x + plot.w - 12, targetY - 8, 'font-size="13" font-weight="700" fill="#c2410c" text-anchor="end"');
+        vals.forEach((value, i) => {
+          const x = plot.x + 40 + i * 32;
+          const y = scale(value, min, max, plot.y + plot.h - 12, plot.y + 12);
+          html += circle(x, y, 5.8, "#0f766e");
+        });
+      } else if (result.plot_type === "table") {
+        const plotX = 136, plotY = 76;
+        const cellW = 208, cellH = 88;
+        const values = payload.table.flat();
+        const maxValue = Math.max(...values);
+        html += label("Generated contingency table", 48, 42, 'font-size="17" font-weight="700" fill="#13222a"');
+        payload.table.forEach((row, r) => {
+          row.forEach((value, c) => {
+            const alpha = 0.12 + (value / maxValue) * 0.4;
+            const fill = c === 1 ? `rgba(15,118,110,${alpha})` : `rgba(37,99,235,${alpha})`;
+            const x = plotX + c * cellW;
+            const y = plotY + r * cellH;
+            html += `<rect x="${x}" y="${y}" width="${cellW - 16}" height="${cellH - 14}" rx="18" fill="${fill}" stroke="rgba(20,34,43,0.08)"/>`;
+            html += label(String(value), x + (cellW - 16) / 2, y + 48, 'font-size="34" font-weight="800" fill="#10252e" text-anchor="middle"');
+          });
+        });
+        html += label(payload.cols[0], plotX + 96, 60, 'font-size="15" font-weight="700" fill="#2563eb" text-anchor="middle"');
+        html += label(payload.cols[1], plotX + 304, 60, 'font-size="15" font-weight="700" fill="#0f766e" text-anchor="middle"');
+        html += label(payload.rows[0], 116, plotY + 40, 'font-size="15" font-weight="700" fill="#42545d" text-anchor="end"');
+        html += label(payload.rows[1], 116, plotY + 128, 'font-size="15" font-weight="700" fill="#42545d" text-anchor="end"');
+        html += label(`Rate A = ${payload.rates[0]}`, 574, 258, 'font-size="14" fill="#5f6f77"');
+        html += label(`Rate B = ${payload.rates[1]}`, 574, 282, 'font-size="14" fill="#5f6f77"');
+      }
+
+      svg.innerHTML = html;
+    }
+
+    function renderPlot(result) {
+      createSvgPlot(result);
+    }
+
+    generateBtn.addEventListener("click", () => runCurrentSample(true));
+    rerunBtn.addEventListener("click", () => runCurrentSample(false));
+
+    renderStaticBits();
+    initPyodideEngine();
+  </script>
+</body>
+</html>
